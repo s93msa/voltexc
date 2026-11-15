@@ -114,7 +114,7 @@ namespace VoltigeCore.Business.Logic.Excel
             populate(writer);
         }
 
-        private static string SanitizeOutputPath(string path) =>
+        internal static string SanitizeOutputPath(string path) =>
             path.Replace("&", "och")
                 .Replace("\r", string.Empty)
                 .Replace("\n", string.Empty)

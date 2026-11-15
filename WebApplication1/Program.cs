@@ -10,6 +10,7 @@ VoltigeCore.AppConfig.ContestId = int.TryParse(appSettings["ContestId"], out var
 VoltigeCore.AppConfig.IsTraHastTavling = bool.TryParse(appSettings["Trahasttavling"], out var tra) && tra;
 VoltigeCore.AppConfig.HorsePointTraHastTavling = float.TryParse(appSettings["HorsePointTraHastTavling"],
     NumberStyles.Any, CultureInfo.InvariantCulture, out var hp) ? hp : 6.5f;
+VoltigeCore.AppConfig.LibreOfficePath = appSettings["LibreOfficePath"];
 
 builder.Services.AddControllersWithViews();
 

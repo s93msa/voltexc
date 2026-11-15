@@ -63,7 +63,17 @@ namespace VoltigeCore.Controllers
             return View();
         }
 
-        public IActionResult CreatePdfPrintFile()
+        public IActionResult CreatePdf()
+        {
+            var pdfs = PdfPrintService.CreatePrintPdfs();
+
+            ViewBag.Message = pdfs.Count == 0
+                ? "Inga protokoll för utskrift hittades. Kör \"Skapa protokoll för utskrift\" först."
+                : $"{pdfs.Count} pdf:er skapade";
+            return View(pdfs);
+        }
+
+         public IActionResult CreatePdfPrintFile()
         {
             var startListNames = pdfbatfileService.GetStartListNames();
             foreach (var startDate in startListNames.Keys)

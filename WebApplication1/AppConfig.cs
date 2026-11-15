@@ -13,5 +13,8 @@ namespace VoltigeCore
         public static int ContestId { get; set; }
         public static bool IsTraHastTavling { get; set; }
         public static float HorsePointTraHastTavling { get; set; }
+
+        // Sökväg till soffice(.exe). Tom = leta på standardplatser och i PATH.
+        public static string? LibreOfficePath { get; set; }
     }
 }
