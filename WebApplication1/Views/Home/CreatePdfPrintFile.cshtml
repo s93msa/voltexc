@@ -1,8 +1,19 @@
+@model List<DateTime>
 @{
-    ViewData["Title"] = "PDF bat skapad";
+    ViewData["Title"] = "PDF bat-filer";
 }
 
 <h2>@ViewBag.Message</h2>
+<ul class="list-unstyled mt-3">
+    @foreach (var date in Model)
+    {
+        <li class="mb-2">
+            <a asp-controller="Home" asp-action="DownloadPdfPrintFile" asp-route-date="@date.ToString("yyyy-MM-dd")" class="btn btn-primary">
+                @VoltigeCore.Business.Logic.Pdf.pdfbatfileService.GetBatfileName(date)
+            </a>
+        </li>
+    }
+</ul>
 <div class="mt-3">
     <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">Tillbaka</a>
 </div>

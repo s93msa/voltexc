@@ -32,7 +32,14 @@ namespace VoltigeCore.Business.Logic.Pdf
             return startListNamesPerJudgetable;
         }
 
-        public static void WriteBatfile(string filename, Dictionary<JudgeTableNames, List<string>> startlistNames)
+        // Fast datumformat (inte ToShortDateString) så att filnamnet blir detsamma oavsett
+        // serverns kultur, t.ex. i en Linux-container.
+        public static string GetBatfileName(DateTime date) => $"createpdf{date:yyyy-MM-dd}.bat";
+
+        // Skapar bat-filen i minnet så att den kan laddas ner och köras på användarens
+        // Windows-dator. printSheets.exe körs aldrig på servern.
+        // Returnerar null om det inte finns några startlistor.
+        public static byte[]? CreateBatfile(Dictionary<JudgeTableNames, List<string>> startlistNames)
         {
             var rows = new List<string>();
             foreach (var judgeTable in startlistNames)
@@ -40,16 +47,17 @@ namespace VoltigeCore.Business.Logic.Pdf
                 foreach (var startlistclassName in judgeTable.Value)
                     rows.Add(judgeTable.Key + "\\" + startlistclassName);
             }
-            if (rows.Count() == 0) return;
+            if (rows.Count == 0) return null;
 
-            using (var sw = new StreamWriter(File.Open(AppConfig.OutputPath + $"createpdf{filename}.bat", FileMode.CreateNew), Encoding.GetEncoding("ibm850")))
+            var sb = new StringBuilder();
+            foreach (var row in rows)
             {
-                foreach (var row in rows)
-                {
-                    var relPath = row.Replace("/", "");
-                    sw.WriteLine("..\\..\\printSheets\\printSheets.exe \"" + relPath + "\"");
-                }
+                var relPath = row.Replace("/", "");
+                // cmd.exe kräver CRLF oavsett vilket OS servern kör på
+                sb.Append("..\\..\\printSheets\\printSheets.exe \"" + relPath + "\"\r\n");
             }
+            // ibm850 är OEM-teckentabellen som cmd.exe använder, så att å/ä/ö blir rätt
+            return Encoding.GetEncoding("ibm850").GetBytes(sb.ToString());
         }
     }
 }

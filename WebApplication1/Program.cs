@@ -1,5 +1,8 @@
 using System.Globalization;
 
+// Gör OEM-teckentabeller (t.ex. ibm850 för bat-filer) tillgängliga i .NET Core
+System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Load AppConfig from appsettings

@@ -73,16 +73,33 @@ namespace VoltigeCore.Controllers
             return View(pdfs);
         }
 
-         public IActionResult CreatePdfPrintFile()
+        // Visar en nedladdningslänk per tävlingsdag
+        public IActionResult CreatePdfPrintFile()
         {
             var startListNames = pdfbatfileService.GetStartListNames();
-            foreach (var startDate in startListNames.Keys)
-            {
-                pdfbatfileService.WriteBatfile(startDate.ToShortDateString(), startListNames[startDate]);
-            }
+            var dates = startListNames
+                .Where(x => x.Value.Values.Any(names => names.Count > 0))
+                .Select(x => x.Key)
+                .OrderBy(x => x)
+                .ToList();
 
-            ViewBag.Message = "pdfbat skapad";
-            return View();
+            ViewBag.Message = dates.Count == 0
+                ? "Inga startlistor hittades"
+                : "Ladda ner bat-filerna och kör dem på din dator";
+            return View(dates);
+        }
+
+        public IActionResult DownloadPdfPrintFile(DateTime date)
+        {
+            var startListNames = pdfbatfileService.GetStartListNames();
+            if (!startListNames.TryGetValue(date.Date, out var namesForDate))
+                return NotFound();
+
+            var content = pdfbatfileService.CreateBatfile(namesForDate);
+            if (content == null)
+                return NotFound();
+
+            return File(content, "application/octet-stream", pdfbatfileService.GetBatfileName(date));
         }
 
         public IActionResult StartList()
