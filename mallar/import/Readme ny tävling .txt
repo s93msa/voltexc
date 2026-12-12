@@ -25,6 +25,8 @@ Lägg till en nytt blad i excel som heter "startlistklasser". Lägg till vilja sta
 
 Kör C:\Users\magnus.sandberg\Documents\Visual Studio 2015\Projects\VoltigeClosedXML\mallar\import\Töm_databas_innan_import.sql i databasen för att rensa tidigare import
 
+Vid trähäst får man själv skapa excelfilen som man importerar. Tips kan vara att skap en häst per inspring så att inspring 1 fpr text hasten "movie stilla" med ett id och nästa inspring får "movie stilla" med ett annat id. Då får man inspring 1 med först grund för alla sen kür för alla. 
+
 
 
 OLD:
