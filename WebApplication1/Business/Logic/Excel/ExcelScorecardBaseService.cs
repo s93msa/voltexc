@@ -104,9 +104,10 @@ namespace VoltigeCore.Business.Logic.Excel
             writer.HideColumn(sheetName, addr.Column);
         }
 
+        // outputFileName är en relativ sökväg från GetOutputFilename där / redan tagits bort ur
+        // varje namndel. Ta inte bort / här, det är katalogavskiljaren på Linux.
         protected void SaveAsScorecard(string outputFileName, System.Action<ScorecardWriter> populate)
         {
-            outputFileName = outputFileName.Replace("/", "");
             var outputPathAndName = SanitizeOutputPath(AppConfig.OutputPath + outputFileName);
 
             var templateBytes = TemplateCache.GetBytes(_competitionData.TemplatePath);
@@ -131,12 +132,16 @@ namespace VoltigeCore.Business.Logic.Excel
                        _competitionData.Horse1.HorseName.Trim() + '_' +
                        _competitionData.ListClassStep.Date.DayOfWeek.ToString().Substring(0, 2);
 
-            var path = pathPrefix + _competitionData.ListClassStep.Date.ToShortDateString() +
+            // / tas bort ur varje namndel för sig (t.ex. klassnamn som "Lag/individuell"), inte ur
+            // hela sökvägen, eftersom / är katalogavskiljaren på Linux.
+            var path = pathPrefix + RemoveSlashes(_competitionData.ListClassStep.Date.ToShortDateString()) +
                        Path.DirectorySeparatorChar + judgeTabel.JudgeTableName + Path.DirectorySeparatorChar +
-                       _competitionData.ListClassStep.Name.Trim().Replace("–", "") + Path.DirectorySeparatorChar;
+                       RemoveSlashes(_competitionData.ListClassStep.Name.Trim().Replace("–", "")) + Path.DirectorySeparatorChar;
 
-            return path + fileNamePrefix + fileName + ".xlsx";
+            return path + RemoveSlashes(fileNamePrefix + fileName) + ".xlsx";
         }
+
+        private static string RemoveSlashes(string value) => value.Replace("/", "");
 
         private static string? RemoveNumberFromEnd(string? horseName)
         {
