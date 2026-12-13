@@ -1,0 +1,68 @@
+# Utvecklingsmiljö för VoltigeCore i Linux-containrar.
+#
+#   docker compose up -d                  -> bara databasen (debugga appen med F5 i Visual Studio)
+#   docker compose --profile app up -d    -> databas + app (http://localhost:8080)
+#
+# Lösenordet läses från .env (kopiera .env.example).
+# Databasen återställs från "db backup/vaultingbackup" första gången (när den inte redan finns).
+# Börja om från backupen: docker compose down -v
+
+name: voltige
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Express
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Sätt MSSQL_SA_PASSWORD i .env}
+    ports:
+      - "14333:1433"     # SSMS från Windows: localhost,14333  (användare sa)
+    volumes:
+      - sqldata:/var/opt/mssql
+      - ./db backup:/backup:ro
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' -b -o /dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  # Engångsjobb: återställer backupen om databasen saknas, avslutas sedan
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+      DB_HOST: db
+      DB_NAME: WebApplication1.Classes.VaultingContextProtokoll2019
+      BACKUP_FILE: /backup/vaultingbackup
+    volumes:
+      - ./docker/db:/scripts:ro
+    entrypoint: ["/bin/bash", "/scripts/restore.sh"]
+    restart: "no"
+
+  app:
+    profiles: ["app"]
+    build:
+      context: ./WebApplication1
+      dockerfile: Dockerfile
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    env_file: .env          # ConnectionStrings__VaultingDB
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      AppSettings__BasePath: /voltige/
+    ports:
+      - "8080:8080"
+    volumes:
+      # Hela VoltigeClosedXML-katalogen: mallar och output hamnar på Windows-disken
+      - ../:/voltige
+      # Windows egna typsnitt så att PDF:erna ser ut som i Excel (Verdana, Calibri, Aptos ...)
+      - C:/Windows/Fonts:/usr/share/fonts/windows:ro
+
+volumes:
+  sqldata:

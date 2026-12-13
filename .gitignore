@@ -249,3 +249,6 @@ ModelManifest.xml
 /WebApplication1/github pass.txt
 /mallar/Protokoll/old2024-03-16
 /output/utskrift_2025-04-06/printPdf
+
+# Docker-hemligheter
+.env

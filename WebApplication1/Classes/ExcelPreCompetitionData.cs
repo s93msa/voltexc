@@ -70,7 +70,7 @@ namespace VoltigeCore.Classes
             JudgeTableC = GetJudge(startListClassStep.JudgeTables, JudgeTableNames.C);
             JudgeTableD = GetJudge(startListClassStep.JudgeTables, JudgeTableNames.D);
             InputFileName = Step1.OverrideExcelfileName ?? VaultingClass?.ScoreSheet.GetExcelfile();
-            TemplatePath = AppConfig.ContentRootPath + InputFileName;
+            TemplatePath = InputFileName == null ? null : AppConfig.ResolveContentPath(InputFileName);
         }
 
         public ExcelPreCompetitionData(Contest contest, StartListClassStep startListClassStep,
@@ -101,7 +101,7 @@ namespace VoltigeCore.Classes
             JudgeTableC = GetJudge(startListClassStep.JudgeTables, JudgeTableNames.C);
             JudgeTableD = GetJudge(startListClassStep.JudgeTables, JudgeTableNames.D);
             InputFileName = Step1.OverrideExcelfileName ?? VaultingClass?.ScoreSheet.GetExcelfile();
-            TemplatePath = AppConfig.ContentRootPath + InputFileName;
+            TemplatePath = InputFileName == null ? null : AppConfig.ResolveContentPath(InputFileName);
         }
 
         public SortedList<int, Vaulter> GetTeamVaultersSorted()

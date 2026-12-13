@@ -20,6 +20,17 @@ msbuild VoltigeClosedXML.sln /p:Configuration=Debug
 
 Run with IIS Express (port 28813) via Visual Studio F5. There is no test suite — validation is done by inspecting generated Excel files in `output/` against samples in `Test_Voligemallar/`.
 
+## Docker (Linux container, branch `netcore`)
+
+On this branch `WebApplication1/` contains the .NET 10 project (`VoltigeCore.csproj`).
+
+- `docker compose up -d` (in `voltexc/`) starts SQL Server 2025 and restores `db backup/vaultingbackup` on first run (`docker/db/restore.sh`). SSMS from Windows: `localhost,14333`, user `sa`. Reset to backup: `docker compose down -v`.
+- Debug: Visual Studio profile **Container (Dockerfile)** (F5). The app joins network `voltige_default`, reads `.env` (gitignored, see `.env.example`), mounts the `VoltigeClosedXML` folder at `/voltige` and `C:\Windows\Fonts` for PDF fidelity.
+- Without VS: `docker compose --profile app up -d --build` → http://localhost:8080.
+- Paths stored in the database use `\` (e.g. `..\mallar\...`); resolve them with `AppConfig.ResolveContentPath`, never by string concatenation. Linux is case-sensitive.
+- `pdfbatfileService` only generates the `.bat` for download; it is run on the user's Windows machine, never in the container.
+- In Git Bash, prefix `docker compose exec` with `MSYS_NO_PATHCONV=1` or container paths get rewritten.
+
 ## Configuration
 
 **WebApplication1/Web.config** — active configuration:
